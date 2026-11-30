@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Page</title>
+</head>
+<body>
+  <h1>Student Page</h1>
+
+  <h2 id="studentName"></h2>
+  <p>Grade: <span id="studentGrade"></span></p>
+  <button type="button" id="logout">Sign Out</button>
+
+
+  <h3>Test Your Input</h3>
+  <textarea id="studentInput" rows="3" cols="50"
+      placeholder="Enter something here"></textarea>
+  <button id="showInput">Display Input</button>
+  <div id="output"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script>
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDa4M3ucVGyT_qaPznSP2-LVS2EI1U37SI",
+    authDomain: "studentdatabase-ae6bf.firebaseapp.com",
+    projectId: "studentdatabase-ae6bf",
+    storageBucket: "studentdatabase-ae6bf.firebasestorage.app",
+    messagingSenderId: "708151687512",
+    appId: "1:708151687512:web:a0d465725fb2503f2ccd2d"
+  };
+
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    auth.onAuthStateChanged(async function(user) {
+
+      if (user === null) {
+        window.location.href = "signin.html";
+        return;
+      }
+
+
+      try {
+        const snapshot = await db.collection("students")
+                                 .doc(user.uid) 
+                                 .get();
+
+        if (snapshot.exists) {
+          document.getElementById("studentName")
+              .textContent = snapshot.data().name;
+
+          document.getElementById("studentGrade")
+              .textContent = snapshot.data().grade;
+        } else {
+          console.log("Student record not found.");
+        }
+
+      } catch (error) {
+        console.error(error);
+      }
+    });
+
+    document.getElementById("logout").addEventListener("click", async function() {
+      await auth.signOut();
+      window.location.href = "signin.html";
+    });
+
+    document.getElementById("showInput").addEventListener("click", function() {
+      const input = document.getElementById("studentInput").value;
+
+      document.getElementById("output").innerHTML = input;
+    });
+  </script>
+</body>
+</html>
