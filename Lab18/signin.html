@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In</title>
+</head>
+<body>
+  <h1>Sign In</h1>
+
+  <label for="email">Email:</label>
+  <input type="email" id="email">
+  <br><br>
+
+  <label for="password">Password:</label>
+  <input type="password" id="password">
+  <br><br>
+
+  <button type="button" id="login">Login</button>
+  <p id="message"></p>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script>
+
+    const firebaseConfig = {
+
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const login = document.getElementById("login");
+    const message = document.getElementById("message");
+
+    login.addEventListener("click", async function() {
+      try {
+        const cred = await auth.signInWithEmailAndPassword(
+          email.value.trim(), password.value);
+        const uid = cred.user.uid;
+
+        const userDoc = await db.collection("users").doc(uid).get();
+
+        if (!userDoc.exists) {
+          message.textContent = "No user profile found for this account.";
+          return;
+        }
+
+        const role = userDoc.data().role;
+
+        if (role === "faculty") {
+          window.location.href = "faculty.html";
+        } else {
+          window.location.href = "student.html";
+        }
+      } catch (error) {
+        console.error(error);
+        message.textContent = "Login failed. Check your details.";
+      }
+    });
+  </script>
+</body>
+</html>
