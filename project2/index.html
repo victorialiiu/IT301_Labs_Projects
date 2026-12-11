@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Watering Scheduler</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+ 
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f4f9f0;
+      color: #222222;
+      line-height: 1.5;
+    }
+ 
+    h1, h2, h3 {
+      font-family: Georgia, serif;
+      color: #2e5c3d;
+    }
+ 
+    header {
+      background-color: #2e5c3d;
+      color: white;
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+ 
+    header h1 {
+      color: white;
+      margin: 0;
+      font-size: 28px;
+    }
+ 
+    header p {
+      margin: 5px 0 10px 0;
+    }
+ 
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+ 
+    nav li {
+      display: inline-block;
+      margin-right: 5px;
+    }
+ 
+    nav a {
+      color: white;
+      padding: 5px 10px;
+      display: block;
+    }
+ 
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+ 
+    footer {
+      background-color: #2e5c3d;
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+    }
+ 
+    section {
+      background-color: white;
+      border: 2px solid #2e5c3d;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+ 
+    section h2 {
+      margin-top: 0;
+    }
+ 
+    .message {
+      border: 2px solid #2e5c3d;
+      background-color: white;
+      padding: 10px 15px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+ 
+    .error-box {
+      border-color: #b00000;
+      color: #b00000;
+    }
+ 
+    .hidden {
+      display: none;
+    }
+ 
+    .summary-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+ 
+    .summary-list li {
+      display: inline-block;
+      border: 1px solid #2e5c3d;
+      padding: 10px 15px;
+      margin: 0 10px 10px 0;
+    }
+ 
+    .summary-list span {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2e5c3d;
+    }
+ 
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+ 
+    input, select {
+      width: 100%;
+      padding: 6px;
+      font-size: 16px;
+    }
+ 
+    form {
+      max-width: 500px;
+    }
+ 
+    .error {
+      color: #b00000;
+      display: none;
+    }
+ 
+    button {
+      margin-top: 15px;
+      margin-right: 5px;
+      padding: 8px 20px;
+      background-color: #2e5c3d;
+      color: white;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+ 
+    .gray-button {
+      background-color: #777777;
+    }
+ 
+    .delete-button {
+      background-color: #b00000;
+    }
+ 
+    .plant {
+      border: 1px solid #2e5c3d;
+      padding: 15px;
+      margin-bottom: 15px;
+      position: relative;
+    }
+ 
+    .plant h3 {
+      margin-top: 0;
+      margin-right: 140px;
+    }
+ 
+    .plant p {
+      margin: 3px 0;
+    }
+ 
+    .status {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-weight: bold;
+    }
+ 
+    .overdue {
+      color: #b00000;
+    }
+ 
+    .due {
+      color: #a05a00;
+    }
+ 
+    .not-due {
+      color: #2e5c3d;
+    }
+ 
+    .filters label {
+      margin-top: 0;
+    }
+ 
+    @media (max-width: 500px) {
+      nav li {
+        display: block;
+        margin-right: 0;
+      }
+    }
+ 
+    @media (min-width: 700px) {
+      .filters {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+      }
+ 
+      .filters div {
+        flex: 1;
+      }
+ 
+      .plant-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+ 
+      .plant-list .plant {
+        width: calc(50% - 8px);
+        margin-bottom: 0;
+      }
+    }
+    section {
+      scroll-margin-top: 200px;
+    }
+ 
+    .message {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 500px;
+      margin: 0;
+      z-index: 20;
+    }
+ 
+    .error.show {
+      display: block;
+    }
+ 
+    .invalid {
+      border: 2px solid #b00000;
+    }
+ 
+    #user-info {
+      margin: 0 0 10px 0;
+    }
+ 
+    #user-info button {
+      margin: 0 0 0 10px;
+      padding: 4px 12px;
+      background-color: white;
+      color: #2e5c3d;
+      font-size: 14px;
+    }
+ 
+    #sign-in-section {
+      max-width: 500px;
+      margin: 20px auto;
+    }
+ 
+    .sign-in-note {
+      margin-top: 15px;
+    }
+ 
+    .form-error {
+      color: #b00000;
+      font-weight: bold;
+    }
+ 
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Plant Watering Scheduler</h1>
+    <p>Know which houseplants need water today</p>
+    <p id="user-info" class="hidden">Signed in as <span id="user-email"></span><button type="button" id="sign-out-button">Sign Out</button></p>
+    <nav id="main-nav" class="hidden">
+      <ul>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#water-today">Water Today</a></li>
+        <li><a href="#plant-form-section">Add a Plant</a></li>
+        <li><a href="#my-plants">My Plants</a></li>
+      </ul>
+    </nav>
+  </header>
+ 
+  <main>
+    <p id="message" class="message hidden" role="status"></p>
+ 
+    <section id="sign-in-section">
+      <h2>Sign In</h2>
+      <p>Sign in to see your plants, or create a free account.</p>
+ 
+      <form id="sign-in-form" novalidate>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email">
+        <p class="error" id="email-error">Please enter a valid email address.</p>
+ 
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="6" autocomplete="current-password">
+        <p class="error" id="password-error">Password must be at least 6 characters.</p>
+ 
+        <p id="sign-in-error" class="form-error hidden"></p>
+ 
+        <button type="submit" id="sign-in-button">Sign In</button>
+        <button type="button" id="create-account-button" class="gray-button">Create Account</button>
+      </form>
+ 
+      <p class="sign-in-note">New here? Enter an email and a password with at least 6 characters, then click Create Account.</p>
+    </section>
+ 
+    <div id="app-area" class="hidden">
+    <section id="summary">
+      <h2>Summary</h2>
+      <ul class="summary-list">
+        <li>Total plants: <span id="total-count">0</span></li>
+        <li>Due today: <span id="due-count">0</span></li>
+        <li>Overdue: <span id="overdue-count">0</span></li>
+      </ul>
+    </section>
+ 
+    <section id="water-today">
+      <h2>Water Today</h2>
+      <p>Plants that are due or overdue, most overdue first.</p>
+      <div id="water-today-list"></div>
+      <p id="water-today-empty" class="hidden">No plants need water today.</p>
+    </section>
+ 
+    <section id="plant-form-section">
+      <h2 id="form-title">Add a Plant</h2>
+      <p>Fill out every field to save a plant.</p>
+ 
+      <form id="plant-form" novalidate>
+        <label for="plant-name">Plant name</label>
+        <input type="text" id="plant-name" name="plant-name" required maxlength="50">
+        <p class="error" id="plant-name-error">Please enter a plant name.</p>
+ 
+        <label for="plant-location">Location</label>
+        <input type="text" id="plant-location" name="plant-location" required maxlength="50">
+        <p class="error" id="plant-location-error">Please enter where the plant is kept.</p>
+ 
+        <label for="plant-interval">Watering interval (days)</label>
+        <input type="number" id="plant-interval" name="plant-interval" required min="1" max="60">
+        <p class="error" id="plant-interval-error">Enter a whole number from 1 to 60.</p>
+ 
+        <label for="plant-last-watered">Last watered</label>
+        <input type="date" id="plant-last-watered" name="plant-last-watered" required>
+        <p class="error" id="plant-last-watered-error">Choose a date that is today or earlier.</p>
+ 
+        <label for="plant-sunlight">Sunlight need</label>
+        <select id="plant-sunlight" name="plant-sunlight" required>
+          <option value="">Choose sunlight need</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="Bright">Bright</option>
+        </select>
+        <p class="error" id="plant-sunlight-error">Please choose a sunlight need.</p>
+ 
+        <button type="submit" id="save-button">Save Plant</button>
+        <button type="button" id="cancel-button" class="gray-button hidden">Cancel Edit</button>
+      </form>
+    </section>
+ 
+    <section id="my-plants">
+      <h2>My Plants</h2>
+ 
+      <div class="filters">
+        <div>
+          <label for="search">Search by name or location</label>
+          <input type="text" id="search" name="search">
+        </div>
+        <div>
+          <label for="filter-sunlight">Sunlight</label>
+          <select id="filter-sunlight" name="filter-sunlight">
+            <option value="All">All</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="Bright">Bright</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-status">Status</label>
+          <select id="filter-status" name="filter-status">
+            <option value="All">All</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Due">Due today</option>
+            <option value="Not due">Not due yet</option>
+          </select>
+        </div>
+        <button type="button" id="clear-filters" class="gray-button">Clear Filters</button>
+      </div>
+ 
+      <p id="plant-count">Showing 0 plants</p>
+      <p id="loading">Loading plants...</p>
+      <div id="plant-list" class="plant-list"></div>
+      <p id="plant-list-empty" class="hidden">No plants found.</p>
+    </section>
+    </div>
+  </main>
+ 
+  <footer>
+    <p>&copy; 2026 Plant Watering Scheduler</p>
+  </footer>
+ 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
